@@ -37,12 +37,13 @@
   let again = saved.again === true;                                    // Auto goes on to another puzzle
   let level = window.PipsPuzzles[saved.level] ? saved.level : "easy"; // the last kind of random puzzle
   let mode = saved.mode === "dominoes" ? "dominoes" : "board";
+  let folded = !!saved.folded; // on a phone: what's for putting in a puzzle is put away, and the board is trimmed
   let current = null;   // the region being drawn
   let focus = 0;        // the square the arrow keys are on
   let answer = null, several = false, latest = null, pending = 0, noteHeight = 0;
 
   function save() {
-    Playset.store.write(STORAGE_KEY, { state, again, level, mode, history: history.list }, { shrink: () => history.halve() });
+    Playset.store.write(STORAGE_KEY, { state, again, level, mode, folded, history: history.list }, { shrink: () => history.halve() });
   }
 
   function change(next) {
@@ -134,6 +135,15 @@
       return `<span class="domino${flat ? "" : " tall"}${latest && latest.i === i && latest.j === j ? " is-new" : ""}" style="grid-area:${r}/${c}/span ${flat ? 1 : 2}/span ${flat ? 2 : 1}">${half(a)}${half(b)}</span>`;
     }).join("") + tags.join("");
 
+    // Put away, a phone shows only the rows with something in them.
+    const rows = region.flatMap((r, i) => (r >= 0 ? [Math.floor(i / w)] : []));
+    const top = rows.length ? Math.min(...rows) : 0, under = rows.length ? w - 1 - Math.max(...rows) : 0;
+    const app = document.body;
+    app.classList.toggle("is-folded", folded && rows.length > 0);
+    app.style.setProperty("--trim-top", top / w);
+    app.style.setProperty("--trim-under", under / w);
+    squares.forEach((el, i) => el.classList.toggle("is-spare", i < top * w || i >= (w - under) * w));
+
     // The dominoes: the ones already on the board are faded.
     const used = pieces.map(({ a, b }) => S.keyOf(a, b));
     $("tray").innerHTML = state.dominoes.map(([a, b], k) => {
@@ -219,6 +229,7 @@
       return;
     }
     const mine = ++pending;
+    folded = true;
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
@@ -266,7 +277,10 @@
   function random() {
     lastPuzzle = Playset.random.another(window.PipsPuzzles[level], lastPuzzle);
     current = null;
+    folded = true;
     replace(S.parse(lastPuzzle));
+    focus = Math.max(0, state.region.findIndex((r) => r >= 0));
+    draw();
   }
 
   /* ---------- putting in the board ---------- */
@@ -287,6 +301,7 @@
   function tap(i) {
     focus = i;
     const r = state.region[i];
+    if (folded) { folded = false; mode = "board"; current = r >= 0 ? r : null; update(); return false; }
     if (mode !== "board") { mode = "board"; current = r >= 0 ? r : current; update(); return false; }
     if (r >= 0 && r === current) { paint(i, -1); return false; }
     if (r >= 0) { current = r; draw(); return false; }
@@ -386,7 +401,8 @@
 
   $("modes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mode]");
-    if (!b || b.dataset.mode === mode) return;
+    if (!b || (b.dataset.mode === mode && !folded)) return;
+    folded = false;
     mode = b.dataset.mode;
     current = null;
     update();
@@ -403,7 +419,7 @@
     if (on) auto.start();
   });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
-  $("clear").addEventListener("click", () => { current = null; change(fresh(state.w)); });
+  $("clear").addEventListener("click", () => { current = null; folded = false; change(fresh(state.w)); });
 
   /** After a reload or an Undo: show as much of the answer as was up then. */
   function showAgain() {

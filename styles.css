@@ -135,6 +135,16 @@
   .ps-pane > .modes { margin-top: 0; }
   .laid .domino { margin: 8px; }
 }
+/* On a phone, once the puzzle is in, what's for putting it in folds away and the board loses its
+   empty rows, so that Solve is on the screen with it. A tap on Board, Dominoes or a square
+   brings it all back. */
+@media (max-width: 959px) {
+  .is-folded :is(#drawing, #picking) { display: none; }
+  .is-folded .frame { display: flow-root; }
+  .is-folded .board { margin: calc(-100% * var(--trim-top)) 0 calc(-100% * var(--trim-under)); }
+  .is-folded .board.laid { inset: 0 0 auto; }
+  .is-folded .is-spare { visibility: hidden; }
+}
 @media (max-width: 350px) {
   .go { gap: 6px; }
   .go > button { font-size: var(--ps-text-sm); padding-inline: 5px; }
