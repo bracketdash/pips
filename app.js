@@ -229,7 +229,7 @@
       return;
     }
     const mine = ++pending;
-    folded = true;
+    if (!back) folded = true;
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
@@ -250,7 +250,10 @@
         takeStep(step === "resume");
         return;
       }
-      if (!answer) state.shown = null;
+      if (!answer) {
+        state.shown = null;
+        folded = false; // something in it needs fixing
+      }
       update();
     }, 30);
   }
