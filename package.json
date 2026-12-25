@@ -1,0 +1,9 @@
+{
+  "name": "pips",
+  "private": true,
+  "description": "Put in a Pips puzzle's regions and dominoes and see where every domino goes, all at once or one at a time with the reason.",
+  "scripts": {
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
+  }
+}
