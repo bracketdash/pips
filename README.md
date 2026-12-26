@@ -23,6 +23,6 @@ The random puzzles (40 of each kind, in `puzzles.js`) come from `tools/make-puzz
 
 ## Built with
 
-[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the status bar, the help window and the light / dark / system switch. Its utils plugin saves the puzzle with its Undo steps and handles the arrow keys. All of it loads from jsDelivr, and the switch for how fast Auto goes comes from [Hatchlings](https://github.com/bracketdash/hatchlings). The folder is just the page, `app.js` (the page's code), `solver.js` (the rules and the solver), `puzzles.js` and `styles.css`. Open `index.html` straight from disk, or see it live.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the status bar, the help window and the switches for speed and for light / dark / system. Its utils plugin saves the puzzle with its Undo steps and handles the arrow keys. All of it loads from jsDelivr. The folder is just the page, `app.js` (the page's code), `solver.js` (the rules and the solver), `puzzles.js` and `styles.css`. Open `index.html` straight from disk, or see it live.
 
 Tests: `npm test` (there's nothing to install). `tests/solver.test.js` checks the solver against a plain search on 5,000 small puzzles, that a step with a reason is right in every answer, and that each random puzzle has exactly one. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one.

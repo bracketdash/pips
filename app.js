@@ -259,7 +259,6 @@
   }
 
   const auto = Playset.autoplay($("auto"), {
-    rate: () => window.AnimationSpeed?.rate() ?? 1,
     step() {
       if (bar.classList.contains("is-busy")) return 60;
       if (bar.classList.contains("is-error")) return undefined; // the words say what's wrong
@@ -416,10 +415,7 @@
     const b = e.target.closest("[data-level]");
     if (!b) return;
     level = b.dataset.level;
-    const on = auto.on;
-    auto.stop();
-    random();
-    if (on) auto.start();
+    auto.renew(random);
   });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
   $("clear").addEventListener("click", () => { current = null; folded = false; change(fresh(state.w)); });
